@@ -16,7 +16,10 @@
         "ecr:BatchCheckLayerAvailability",
         "ecr:DescribeImages"
       ],
-      "Resource": "arn:aws:ecr:us-east-2:665539166950:repository/prodcontrol-prod"
+      "Resource": [
+        "arn:aws:ecr:us-east-2:665539166950:repository/prodcontrol-prod",
+        "arn:aws:ecr:us-east-2:665539166950:repository/api-powerbi"
+      ]
     },
     {
       "Sid": "ReadSwarmSecret",
@@ -25,7 +28,10 @@
         "secretsmanager:GetSecretValue",
         "secretsmanager:DescribeSecret"
       ],
-      "Resource": "arn:aws:secretsmanager:us-east-2:665539166950:secret:prodcontrol/prod/swarm-*"
+      "Resource": [
+        "arn:aws:secretsmanager:us-east-2:665539166950:secret:prodcontrol/prod/swarm-*",
+        "arn:aws:secretsmanager:us-east-2:665539166950:secret:prodcontrol/prod/powerbi-*"
+      ]
     }
   ]
 }
