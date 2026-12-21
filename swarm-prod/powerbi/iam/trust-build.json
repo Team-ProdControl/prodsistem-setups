@@ -10,7 +10,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:Team-ProdControl/api-power-bi:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:Team-ProdControl@129863222/api-power-bi@1490256140:ref:refs/heads/main"
         }
       }
     }
