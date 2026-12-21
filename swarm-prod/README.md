@@ -246,9 +246,10 @@ unset SRC NEW
 
 # 3. Reaplicar as políticas da role da instância (ECR + secret + ACME do novo domínio)
 cd bootstrap
-aws iam put-role-policy --role-name prodcontrol-prod-swarm-role \
-  --policy-name prodcontrol-prod-swarm-app --policy-document file://iam-policy.json
-# a política do ACME no Route 53: reaplique com o mesmo nome usado na Fase 2/virada
+aws iam put-role-policy --role-name prodcontrol-swarm-ec2-role \
+  --policy-name prodcontrol-swarm-runtime --policy-document file://iam-policy.json
+aws iam put-role-policy --role-name prodcontrol-swarm-ec2-role \
+  --policy-name prodcontrol-swarm-acme-route53 --policy-document file://iam-policy-acme-route53.json
 ```
 
 ### Roles do GitHub Actions (OIDC, sem access keys)
