@@ -10,9 +10,12 @@
         "ForAllValues:StringEquals": {
           "route53:ChangeResourceRecordSetsNormalizedRecordNames": [
             "_acme-challenge.prodcontrol.app.br",
-            "_acme-challenge.swarm.prodcontrol.app.br"
+            "_acme-challenge.swarm.prodcontrol.app.br",
+            "_acme-challenge.powerbi.prodcontrol.app.br"
           ],
-          "route53:ChangeResourceRecordSetsRecordTypes": ["TXT"]
+          "route53:ChangeResourceRecordSetsRecordTypes": [
+            "TXT"
+          ]
         }
       }
     },
@@ -25,7 +28,10 @@
     {
       "Sid": "AcmeAcompanharAlteracao",
       "Effect": "Allow",
-      "Action": ["route53:GetChange", "route53:ListHostedZonesByName"],
+      "Action": [
+        "route53:GetChange",
+        "route53:ListHostedZonesByName"
+      ],
       "Resource": "*"
     }
   ]

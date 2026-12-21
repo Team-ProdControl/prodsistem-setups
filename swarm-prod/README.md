@@ -208,3 +208,49 @@ terraform state rm 'aws_ecr_repository.prod'
 ```
 
 Depois: desativar `deploy-prod.yml` e `redis.yml`, e remover o Upstash.
+
+---
+
+## API Power BI (stack `powerbi`)
+
+API somente leitura (FastAPI) para o Power BI. Roda no mesmo Swarm, atrás do mesmo Traefik.
+Repositório e workflow: `Team-ProdControl/api-powerbi` (`.github/workflows/deploy.yml`).
+
+| Arquivo | Para quê |
+| --- | --- |
+| `powerbi/docker-stack.yml` | Stack `powerbi`: 1 serviço `api` na rede `prodcontrol_internal` |
+| `powerbi/deploy.sh` | Lê o secret, verifica o Cosign, faz o `docker stack deploy` e checa `/health` |
+
+**Banco:** a API usa a **réplica de leitura**, direto (sem pgbouncer). O pgbouncer do stack
+principal aponta para o banco principal com o usuário de escrita.
+
+Preparação única (CloudShell, `us-east-2`):
+
+```bash
+# 1. Repositório de imagens
+aws ecr create-repository --repository-name api-powerbi --image-scanning-configuration scanOnPush=true
+
+# 2. Secret: copia os valores REPLICA_DB_* do secret do backend, sem exibi-los
+SRC=$(aws secretsmanager get-secret-value --secret-id prodcontrol/prod/swarm --query SecretString --output text)
+NEW=$(jq -n --argjson s "$SRC" '{
+  DB_HOST: $s.REPLICA_DB_HOST, DB_PORT: ($s.REPLICA_DB_PORT // "5432"),
+  DB_USER: $s.REPLICA_DB_USER, DB_PASSWORD: $s.REPLICA_DB_PASSWORD,
+  DB_ADMIN: "prodcontrol-master", DB_SSLMODE: "require"}')
+echo "$NEW" | jq 'keys'
+aws secretsmanager create-secret --name prodcontrol/prod/powerbi \
+  --description "API Power BI (réplica de leitura)" --secret-string "$NEW" \
+  --tags Key=Project,Value=prodcontrol Key=Environment,Value=prod-swarm
+unset SRC NEW
+
+# 3. Reaplicar as políticas da role da instância (ECR + secret + ACME do novo domínio)
+cd bootstrap
+aws iam put-role-policy --role-name prodcontrol-prod-swarm-role \
+  --policy-name prodcontrol-prod-swarm-app --policy-document file://iam-policy.json
+# a política do ACME no Route 53: reaplique com o mesmo nome usado na Fase 2/virada
+```
+
+Na instância, em `/etc/prodcontrol/deploy.conf`: `POWERBI_DOMAINS="powerbi.prodcontrol.app.br"`.
+Route 53: registro **A** `powerbi.prodcontrol.app.br` → Elastic IP.
+
+Confirme na réplica: o banco `prodcontrol-master` (tabela de API keys) e as views de ODC existem
+e o usuário da réplica tem `SELECT` nelas. Como é um standby, escrita é impossível por construção.

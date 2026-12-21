@@ -1,0 +1,60 @@
+# Stack da API Power BI (somente leitura) no mesmo Swarm do Prodcontrol.
+#
+# Deploy SEMPRE via powerbi/deploy.sh, que exporta:
+#   API_IMAGE           imagem por digest (repo@sha256:...)
+#   TRAEFIK_HOST_RULE   ex.: Host(`powerbi.prodcontrol.app.br`)
+#
+# Usa o traefik do stack `prodcontrol` (mesma rede overlay, mesmo resolver `le`).
+# Por isso o stack `prodcontrol` precisa estar no ar antes: ele cria a rede.
+# A API fala DIRETO com a RÉPLICA DE LEITURA do Postgres (a mesma do backend, vars
+# REPLICA_DB_*), nunca pelo pgbouncer do stack principal, que aponta para o banco
+# principal com o usuário de escrita do backend.
+
+version: "3.8"
+
+services:
+  api:
+    image: ${API_IMAGE:?defina API_IMAGE (repo@sha256:...)}
+    env_file:
+      - .env
+    networks:
+      - internal
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        order: start-first
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          memory: 256M
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.powerbi.rule=${TRAEFIK_HOST_RULE:?defina TRAEFIK_HOST_RULE}
+        - traefik.http.routers.powerbi.entrypoints=websecure
+        - traefik.http.routers.powerbi.tls.certresolver=le
+        - traefik.http.services.powerbi.loadbalancer.server.port=8000
+        - traefik.http.services.powerbi.loadbalancer.healthcheck.path=/health
+        - traefik.http.services.powerbi.loadbalancer.healthcheck.interval=15s
+
+networks:
+  internal:
+    external: true
+    name: prodcontrol_internal

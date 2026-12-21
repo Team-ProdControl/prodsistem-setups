@@ -1,1 +1,4 @@
 .DS_Store
+# gerado pelos deploy.sh na instância (contém segredos)
+swarm-prod/.env
+swarm-prod/powerbi/.env
