@@ -230,11 +230,13 @@ Preparação única (CloudShell, `us-east-2`):
 # 1. Repositório de imagens
 aws ecr create-repository --repository-name api-powerbi --image-scanning-configuration scanOnPush=true
 
-# 2. Secret: copia os valores REPLICA_DB_* do secret do backend, sem exibi-los
+# 2. Secret: host/porta/usuário da réplica estão no SSM; a senha, no secret do backend
+P() { aws ssm get-parameter --name "$1" --with-decryption --query Parameter.Value --output text; }
 SRC=$(aws secretsmanager get-secret-value --secret-id prodcontrol/prod/swarm --query SecretString --output text)
-NEW=$(jq -n --argjson s "$SRC" '{
-  DB_HOST: $s.REPLICA_DB_HOST, DB_PORT: ($s.REPLICA_DB_PORT // "5432"),
-  DB_USER: $s.REPLICA_DB_USER, DB_PASSWORD: $s.REPLICA_DB_PASSWORD,
+NEW=$(jq -n --argjson s "$SRC" \
+  --arg h "$(P /prodcontrol/prod/replica_db/host)" --arg p "$(P /prodcontrol/prod/replica_db/port)" \
+  --arg u "$(P /prodcontrol/prod/replica_db/user)" '{
+  DB_HOST: $h, DB_PORT: ($p // "5432"), DB_USER: $u, DB_PASSWORD: $s.REPLICA_DB_PASSWORD,
   DB_ADMIN: "prodcontrol-master", DB_SSLMODE: "require"}')
 echo "$NEW" | jq 'keys'
 aws secretsmanager create-secret --name prodcontrol/prod/powerbi \
