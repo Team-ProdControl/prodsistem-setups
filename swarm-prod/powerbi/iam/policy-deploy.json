@@ -8,13 +8,16 @@
       "Resource": "*"
     },
     {
-      "Sid": "RunShellScriptOnSwarmInstance",
+      "Sid": "UseRunShellScriptDocument",
       "Effect": "Allow",
       "Action": "ssm:SendCommand",
-      "Resource": [
-        "arn:aws:ssm:us-east-2::document/AWS-RunShellScript",
-        "arn:aws:ec2:us-east-2:665539166950:instance/*"
-      ],
+      "Resource": "arn:aws:ssm:us-east-2::document/AWS-RunShellScript"
+    },
+    {
+      "Sid": "SendCommandOnlyToSwarmInstance",
+      "Effect": "Allow",
+      "Action": "ssm:SendCommand",
+      "Resource": "arn:aws:ec2:us-east-2:665539166950:instance/*",
       "Condition": {
         "StringEquals": {
           "ssm:resourceTag/Name": "prodcontrol-prod-swarm"
