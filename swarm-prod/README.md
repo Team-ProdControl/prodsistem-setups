@@ -249,6 +249,29 @@ aws iam put-role-policy --role-name prodcontrol-prod-swarm-role \
 # a política do ACME no Route 53: reaplique com o mesmo nome usado na Fase 2/virada
 ```
 
+### Roles do GitHub Actions (OIDC, sem access keys)
+
+O workflow do `api-power-bi` não usa `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`: assume roles por
+OIDC, como o backend (`gha-backend-prodcontrol-swarm-*`). Duas roles, uma por job:
+
+| Role | Usada em | Confiança (`sub`) | Permissões |
+| --- | --- | --- | --- |
+| `gha-api-power-bi-swarm-build` | job `build` | `ref:refs/heads/main` | push no ECR `api-powerbi` |
+| `gha-api-power-bi-swarm-deploy` | job `deploy` | `environment:production` | achar a instância e `ssm:SendCommand` |
+
+```bash
+cd powerbi/iam
+for R in build deploy; do
+  aws iam create-role --role-name gha-api-power-bi-swarm-$R \
+    --assume-role-policy-document file://trust-$R.json
+  aws iam put-role-policy --role-name gha-api-power-bi-swarm-$R \
+    --policy-name gha-api-power-bi-swarm-$R --policy-document file://policy-$R.json
+done
+```
+
+Pré-requisito: o provedor OIDC `token.actions.githubusercontent.com` já existe na conta (o backend
+usa). Para rodar o workflow de outra branch, inclua-a no `sub` da role de build.
+
 Na instância, em `/etc/prodcontrol/deploy.conf`: `POWERBI_DOMAINS="powerbi.prodcontrol.app.br"`.
 Route 53: registro **A** `powerbi.prodcontrol.app.br` → Elastic IP.
 
