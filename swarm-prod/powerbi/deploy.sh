@@ -33,8 +33,8 @@ STACK_NAME="${POWERBI_STACK_NAME:-powerbi}"
 [[ "$IMAGE_REF" == *@sha256:* ]] || fail "use a imagem por digest (repo@sha256:...), não por tag"
 REGISTRY="${IMAGE_REF%%/*}"
 
-docker network inspect prodcontrol_internal >/dev/null 2>&1 \
-  || fail "rede prodcontrol_internal não existe: faça o deploy do stack prodcontrol antes"
+docker network inspect prodcontrol_powerbi >/dev/null 2>&1 \
+  || fail "rede prodcontrol_powerbi não existe: faça o deploy do stack prodcontrol antes"
 
 log "1/6 Lendo secrets de $SECRET_ID"
 SECRET_JSON="$(aws secretsmanager get-secret-value --region "$AWS_REGION" \

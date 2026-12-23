@@ -4,8 +4,10 @@
 #   API_IMAGE           imagem por digest (repo@sha256:...)
 #   TRAEFIK_HOST_RULE   ex.: Host(`powerbi.prodcontrol.app.br`)
 #
-# Usa o traefik do stack `prodcontrol` (mesma rede overlay, mesmo resolver `le`).
+# Usa o traefik do stack `prodcontrol` (rede overlay `prodcontrol_powerbi`, resolver `le`).
 # Por isso o stack `prodcontrol` precisa estar no ar antes: ele cria a rede.
+# Não usar a `prodcontrol_internal`: a faixa dela (10.0.1.0/24) coincide com a subnet da
+# réplica na VPC e impede a conexão com o banco.
 # A API fala DIRETO com a RÉPLICA DE LEITURA do Postgres (a mesma do backend, vars
 # REPLICA_DB_*), nunca pelo pgbouncer do stack principal, que aponta para o banco
 # principal com o usuário de escrita do backend.
@@ -18,7 +20,7 @@ services:
     env_file:
       - .env
     networks:
-      - internal
+      - powerbi
     healthcheck:
       test:
         - CMD
@@ -47,6 +49,7 @@ services:
           memory: 256M
       labels:
         - traefik.enable=true
+        - traefik.swarm.network=prodcontrol_powerbi
         - traefik.http.routers.powerbi.rule=${TRAEFIK_HOST_RULE:?defina TRAEFIK_HOST_RULE}
         - traefik.http.routers.powerbi.entrypoints=websecure
         - traefik.http.routers.powerbi.tls.certresolver=le
@@ -55,6 +58,6 @@ services:
         - traefik.http.services.powerbi.loadbalancer.healthcheck.interval=15s
 
 networks:
-  internal:
+  powerbi:
     external: true
-    name: prodcontrol_internal
+    name: prodcontrol_powerbi

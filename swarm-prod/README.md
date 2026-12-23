@@ -218,7 +218,7 @@ Repositório e workflow: `Team-ProdControl/api-powerbi` (`.github/workflows/depl
 
 | Arquivo | Para quê |
 | --- | --- |
-| `powerbi/docker-stack.yml` | Stack `powerbi`: 1 serviço `api` na rede `prodcontrol_internal` |
+| `powerbi/docker-stack.yml` | Stack `powerbi`: 1 serviço `api` na rede `prodcontrol_powerbi` (criada pelo stack `prodcontrol`) |
 | `powerbi/deploy.sh` | Lê o secret, verifica o Cosign, faz o `docker stack deploy` e checa `/health` |
 
 **Banco:** a API usa a **réplica de leitura**, direto (sem pgbouncer). O pgbouncer do stack

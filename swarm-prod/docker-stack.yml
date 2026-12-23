@@ -56,6 +56,7 @@ services:
       - traefik-certs:/letsencrypt
     networks:
       - internal
+      - powerbi
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
       interval: 15s
@@ -196,6 +197,15 @@ networks:
     driver: overlay
     name: prodcontrol_internal
     attachable: true
+  # Rede só do traefik + API Power BI. A prodcontrol_internal usa 10.0.1.0/24, a mesma
+  # faixa da subnet da VPC onde fica a réplica do banco: de dentro dela, a réplica é
+  # inalcançável. Esta faixa não pode coincidir com nenhuma subnet da VPC.
+  powerbi:
+    driver: overlay
+    name: prodcontrol_powerbi
+    ipam:
+      config:
+        - subnet: 10.200.50.0/24
 
 volumes:
   traefik-certs:
