@@ -17,7 +17,7 @@
       ],
       "Condition": {
         "StringEquals": {
-          "ssm:resourceTag/Name": "prodcontrol-prod-swarm"
+          "ssm:resourceTag/Name": "prodcontrol-powerbi-swarm"
         }
       }
     },
