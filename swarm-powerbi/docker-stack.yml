@@ -7,7 +7,7 @@
 #   ORIGIN_DOMAIN        domínio da origem, usado só pelo CloudFront
 #   ORIGIN_VERIFY        segredo que o CloudFront envia no header X-Origin-Verify
 #   ACME_EMAIL           e-mail do Let's Encrypt
-#   CF_DNS_API_TOKEN     token da Cloudflare (Zone > DNS > Edit), para emitir o certificado
+#   CF_DNS_API_TOKEN     token da Cloudflare (Zone:Read e DNS:Edit), para emitir o certificado
 
 version: "3.8"
 

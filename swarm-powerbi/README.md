@@ -33,8 +33,9 @@ git clone https://github.com/Team-ProdControl/prodsistem-setups.git && cd prodsi
 
 ### 1. Token da Cloudflare
 
-No painel da Cloudflare: **My Profile → API Tokens → Create Token → Edit zone DNS**, restrito à zona
-`prodcontrol.app.br`. O traefik usa esse token para emitir o certificado da origem.
+No painel da Cloudflare: **My Profile → API Tokens → Create Token**, restrito à zona
+`prodcontrol.app.br`, com **duas** permissões: **Zone → Zone → Read** e **Zone → DNS → Edit** (o modelo
+"Edit zone DNS" traz só a segunda). O traefik usa esse token para emitir o certificado da origem.
 
 ### 2. Secret
 
